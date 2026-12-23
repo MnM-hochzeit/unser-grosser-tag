@@ -1,0 +1,281 @@
+@font-face {
+  font-family: Lora;
+  src: url(schriften/lora.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --oliv: #586246;   /* Schriftfarbe der Einladung */
+  --tief: #3c4430;
+  --gold: #bf9b33;   /* Linie im Ablauf */
+  --rand: #d9d9d9;   /* Umriss der Karten */
+  --salbei: #eef0e8;
+  --fehler: #9b2f24;
+  --sperrung: .1585em; /* Buchstabenabstand der Einladungstexte */
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding: .75rem 0 3rem;
+  background: #fff;
+  color: var(--oliv);
+  font: 450 1rem/1.5 Lora, Georgia, serif;
+  letter-spacing: .02em;
+  text-align: center;
+}
+img { display: block; max-width: 100%; height: auto; }
+
+/* Karten wie auf der Einladung: weiß mit dünnem grauem Umriss.
+   Alle Maße darin hängen an der Kartenbreite: 100 % bzw. 100cqw = 339,85 pt der Einladung. */
+.karte {
+  container-type: inline-size;
+  width: min(100% - 1.5rem, 30rem);
+  margin-inline: auto;
+  border: 1px solid var(--rand);
+  background: #fff;
+}
+
+/* ---------- Titelseite: maßstabsgetreue Zeichnung über dem Rahmen ---------- */
+.titelkarte {
+  position: relative;
+  aspect-ratio: 341.35 / 491.2;
+  background: #fefefe url(bilder/rahmen.webp) center / 100% 100% no-repeat;
+}
+.titelkarte h1 { margin: 0; }
+.titelkarte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.titelkarte text {
+  fill: var(--oliv);
+  font: 450 14.04px Lora, Georgia, serif; /* Größen in pt der Einladung */
+  font-kerning: none;
+  letter-spacing: .276em;
+  text-anchor: middle;
+}
+#datum { font-size: 20.06px; font-variant-numeric: lining-nums; letter-spacing: .1983em; }
+#zu-fotos { margin-top: 1.25rem; }
+
+/* Ohne Code: gleiche Karte, der Hinweis steht dort, wo sonst die Namen stehen */
+#tor-text {
+  position: absolute;
+  inset: 39.6% 12.5% auto 15%;
+  height: 37.5%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  font-size: max(1rem, 4.2cqw);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+#code-formular { width: min(100% - 3rem, 22rem); margin: 1.25rem auto 0; }
+
+/* ---------- Ablauf, Details, Fotos ---------- */
+main { display: grid; gap: 1.25rem; margin-top: 1.75rem; }
+main .karte {
+  --t: max(1rem, 3.533cqw);  /* 12 pt der Einladung, aber nie kleiner als 16 px */
+  --k: max(1rem, 2.9324cqw); /* 9,96 pt */
+  scroll-margin-top: .75rem;
+}
+main .karte > * { font-size: var(--t); }
+h2 { margin: 3.7% 0 0; line-height: 0; }
+h2:focus { outline: none; }
+h2 img { margin-inline: auto; }
+#fotos-titel img { width: 34.76%; }
+#ablauf-titel img { width: 50.14%; }
+#details-titel img { width: 44.92%; }
+
+/* gesperrter Text; Zeilen wie im Original, auf schmalen Handys brechen sie weiter um */
+.text {
+  margin: 0;
+  padding-inline: calc(4% + var(--sperrung)) 4%; /* gleicht den Abstand nach dem letzten Buchstaben aus */
+  line-height: 1.28;
+  font-kerning: none;
+  letter-spacing: var(--sperrung);
+}
+.zeile { display: block; text-wrap: balance; }
+strong { font-weight: 700; }
+.klein { font-size: var(--k); letter-spacing: .192em; padding-left: calc(4% + .192em); }
+main .herz { width: 1.633em; margin-inline: auto; }
+.zweig { width: 74.19%; margin: .73em auto 2.63%; }
+
+/* Ablauf: Symbol | Zeit | goldene Linie | Text */
+#einladung { margin-top: 2.51em; }
+#ablauf {
+  width: fit-content;
+  max-width: 92%;
+  margin: 2.13em auto 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  line-height: 1.28;
+  font-kerning: none;
+}
+#ablauf li {
+  display: grid;
+  grid-template-columns: 2.52em 4.548em minmax(0, 1fr);
+  align-items: center;
+  min-height: 2.833em;
+}
+#ablauf img { width: 2.52em; }
+#ablauf time { /* trägt die goldene Linie über die ganze Zeilenhöhe */
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-left: .906em;
+  border-right: max(2px, .12em) solid var(--gold);
+  font-variant-numeric: lining-nums;
+  letter-spacing: .084em;
+  white-space: nowrap;
+}
+.was { padding: .4em 0 .4em .677em; letter-spacing: .067em; }
+.was .zeile { text-wrap: wrap; }
+.was a { /* dezent, aber mit 44 px Tippfläche */
+  display: block;
+  width: fit-content;
+  margin-block: -.4rem -.65rem;
+  padding-block: .75rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-decoration: underline 1px var(--gold);
+  text-underline-offset: .25em;
+}
+#ablauf + .herz { margin-top: 1.24em; }
+a { color: inherit; }
+@container (min-width: 28rem) {
+  #ablauf { translate: 1.3cqw; } /* steht im Original eine Spur rechts der Mitte */
+}
+@container (max-width: 21rem) { /* sehr schmale Handys: enger, Text fließt frei */
+  #ablauf { max-width: 94%; }
+  #ablauf li { grid-template-columns: 2.2em 4.1em minmax(0, 1fr); }
+  #ablauf img { width: 2.2em; }
+  #ablauf time { padding-left: .55em; }
+  .was .zeile { display: inline; }
+}
+
+/* Details */
+#details { padding: 3.58em 0 2.64em; }
+.zweiglein { width: 3.75em; margin: 1.49em auto 1.71em; }
+#details .herz { margin-block: 1.64em 1.66em; }
+
+/* Fotos: das Formular steht dort, wo auf der Einladung der QR-Code ist */
+#upload, #stand, #abzuege { margin: 2.2em 6% 0; }
+#spruch { margin-top: 2em; }
+#spruch + .herz { margin-block: .71em 1.1em; }
+.leise { font-size: 1rem; }
+p.leise { margin: 1rem 0 0; text-wrap: pretty; }
+
+/* Formular */
+label { display: block; margin-bottom: .4rem; letter-spacing: .06em; }
+input:not(.versteckt) {
+  display: block;
+  width: min(100%, 20rem);
+  min-height: 3rem;
+  margin: 0 auto 1rem;
+  padding: .5rem 1rem;
+  border: 1px solid var(--oliv);
+  border-radius: 1.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+}
+.knopf {
+  min-height: 3.25rem;
+  padding: .6rem 1.75rem;
+  border: 0;
+  border-radius: 1.7rem;
+  background: var(--oliv);
+  color: #fff;
+  font: 600 1rem/1.3 Lora, Georgia, serif;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.knopf:hover { background: var(--tief); }
+:is(.knopf, input, a):focus-visible { outline: 3px solid var(--oliv); outline-offset: 3px; }
+a:focus-visible { border-radius: .25rem; }
+.versteckt { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.hinweis { margin: 2em 5% 0; padding: 1rem 1.25rem; border-radius: .75rem; background: var(--salbei); }
+
+/* Fortschritt */
+#stand-text { margin: 0 0 .5rem; font-weight: 600; }
+#stand .knopf { margin-top: 1rem; }
+progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: .6rem;
+  border: 0;
+  border-radius: .3rem;
+  overflow: hidden;
+  background: var(--salbei);
+}
+progress::-webkit-progress-bar { background: var(--salbei); }
+progress::-webkit-progress-value { background: var(--oliv); }
+progress::-moz-progress-bar { background: var(--oliv); }
+
+/* Abzüge: jedes Bild „entwickelt“ sich, während es hochlädt */
+#abzuege {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+#abzuege:empty { display: none; }
+#abzuege li {
+  --fertig: 0;
+  min-width: 0;
+  padding: .4rem .4rem .25rem;
+  border: 1px solid var(--rand);
+  background: #fff;
+  font-size: .875rem;
+  letter-spacing: 0;
+}
+.bild {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--salbei);
+}
+.bild canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: calc(.2 + .8 * var(--fertig));
+  filter: grayscale(calc(1 - var(--fertig)));
+}
+.bild span { max-width: 100%; padding: .25rem; overflow-wrap: anywhere; font-size: .75rem; line-height: 1.3; }
+#abzuege .fehler { border-color: var(--fehler); color: var(--fehler); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Breite Bildschirme: Titelseite bleibt links stehen, die Karten laufen rechts */
+@media (min-width: 66rem) {
+  body:has(> main:not([hidden])) {
+    display: grid;
+    grid-template-columns: repeat(2, 30rem);
+    justify-content: center;
+    align-items: start;
+    column-gap: 2.5rem;
+    padding-top: 2rem;
+  }
+  body:has(> main:not([hidden])) > header { position: sticky; top: 2rem; }
+  body:has(> main:not([hidden])) > main { margin-top: 0; }
+  body:has(> main:not([hidden])) .karte { width: 100%; }
+  body:has(> main:not([hidden])) .titelkarte { width: min(100%, max(18rem, (100svh - 9.5rem) * .695)); }
+}
+
+/* ---------- Fußzeile und Datenschutzseite ---------- */
+footer { margin-top: 2rem; font-size: .875rem; }
+@media (min-width: 66rem) { footer { grid-column: 1 / -1; } }
+footer a { display: inline-block; padding: .75rem 1rem; }
+.lesetext { width: min(100% - 2.5rem, 38rem); margin: 0 auto; text-align: left; line-height: 1.65; }
+.lesetext h1 { margin: 1.5rem 0 1rem; font-size: 1.75rem; font-weight: 500; }
+.lesetext h2 { margin: 2rem 0 .35rem; font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+.lesetext p { margin: 0 0 .75rem; }

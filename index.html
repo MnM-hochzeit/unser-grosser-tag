@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <title>Einladung</title>
+  <link rel="icon" href="bilder/herz.png">
+  <link rel="preload" href="schriften/lora.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="bilder/rahmen.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <!-- Die Titelseite ist maßstabsgetreu gezeichnet: 1 Einheit = 1 pt der gedruckten Einladung -->
+    <!-- Ohne Code: dieselbe Karte, aber ohne Inhalte -->
+    <div id="tor">
+      <div class="karte titelkarte">
+        <h1>
+          <svg viewBox="0 0 339.85 489.7" role="img" aria-label="Schön, dass ihr da seid">
+            <text class="motto"><tspan x="177.13" y="115">SCHÖN, DASS</tspan><tspan x="177.13" y="134.35">IHR DA SEID</tspan></text>
+            <image href="bilder/herz.png" x="162.3" y="147.9" width="21.05" height="22.83" preserveAspectRatio="none"/>
+          </svg>
+        </h1>
+        <p id="tor-text" role="status">Einen Moment …</p>
+      </div>
+      <form id="code-formular" hidden>
+        <label for="code">Code von der Einladung</label>
+        <input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <button class="knopf">Seite öffnen</button>
+      </form>
+    </div>
+
+    <!-- Mit Code: die Titelseite der Einladung -->
+    <div id="titel" hidden>
+      <div class="karte titelkarte">
+        <h1>
+          <svg id="titelbild" viewBox="0 0 339.85 489.7" role="img">
+            <text class="motto" id="motto"></text>
+            <image href="bilder/herz.png" x="162.3" y="147.9" width="21.05" height="22.83" preserveAspectRatio="none"/>
+            <image id="namenszug" x="35.96" y="190.44" width="258.05" height="152.4"/>
+            <text id="datum" x="174.73" y="383.3"></text>
+          </svg>
+        </h1>
+      </div>
+      <button type="button" class="knopf" id="zu-fotos">Fotos hochladen</button>
+    </div>
+  </header>
+
+  <main hidden>
+    <section class="karte" id="fotos" aria-labelledby="fotos-titel">
+      <h2 id="fotos-titel" tabindex="-1"><img src="bilder/fotos.webp" alt="Fotos" width="641" height="367"></h2>
+
+      <p id="hinweis" class="hinweis" hidden></p>
+
+      <div id="upload" hidden>
+        <label for="gast">Euer Name <span class="leise">(freiwillig)</span></label>
+        <input id="gast" autocomplete="name" maxlength="40">
+        <input id="dateien" type="file" accept="image/*,video/*" multiple class="versteckt" tabindex="-1" aria-hidden="true">
+        <button type="button" class="knopf" id="auswaehlen">Fotos und Videos auswählen</button>
+        <p class="leise">Der Upload startet sofort nach der Auswahl. Nur das Brautpaar sieht eure Bilder. Große Videos ladet ihr am besten im WLAN hoch.</p>
+      </div>
+
+      <div id="stand" hidden>
+        <p id="stand-text" role="status"></p>
+        <progress id="stand-balken" max="1" value="0" aria-label="Fortschritt"></progress>
+        <p id="offen-lassen" class="leise">Lasst diese Seite offen, bis alles fertig ist.</p>
+        <button type="button" class="knopf" id="nochmal" hidden></button>
+      </div>
+      <ul id="abzuege" aria-label="Ausgewählte Dateien"></ul>
+
+      <p class="text klein" id="spruch"></p>
+      <img class="herz" src="bilder/herz.png" alt="" width="192" height="192">
+    </section>
+
+    <section class="karte" aria-labelledby="ablauf-titel">
+      <h2 id="ablauf-titel"><img src="bilder/ablauf.webp" alt="Ablauf" width="761" height="331"></h2>
+      <p class="text" id="einladung"></p>
+      <ol id="ablauf"></ol>
+      <img class="herz" src="bilder/herz.png" alt="" width="192" height="192">
+      <img class="zweig" src="bilder/zweig.webp" alt="" width="497" height="139">
+    </section>
+
+    <section class="karte" aria-labelledby="details-titel">
+      <h2 id="details-titel"><img src="bilder/details.webp" alt="Details" width="761" height="302"></h2>
+      <div id="details"></div>
+    </section>
+  </main>
+  <footer><a href="datenschutz.html">Datenschutz</a></footer>
+  <noscript><p class="hinweis">Bitte JavaScript einschalten, damit die Seite funktioniert.</p></noscript>
+</body>
+</html>
