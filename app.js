@@ -41,7 +41,11 @@ function zeigeInhalt(inhalt) {
   $("namenszug").setAttribute("href", inhalt.namenszug);
   $("datum").textContent = inhalt.datum;
   $("titelbild").setAttribute("aria-label", `${inhalt.titel}, ${inhalt.datum}`);
+  $("danke-text").replaceChildren(...zeilen(inhalt.danke));
+  Object.assign($("unterschrift"), { src: inhalt.namenszug, alt: inhalt.titel });
   $("spruch").replaceChildren(...zeilen(inhalt.fotos));
+  $("bald").replaceChildren(...zeilen((inhalt.fotosBald ?? "").replace("{tag}", (inhalt.fotosAb ?? "").split(" ")[0])));
+  ab = { fotos: zeitpunkt(inhalt.fotosAb), danke: zeitpunkt(inhalt.dankeAb) };
   $("einladung").replaceChildren(...zeilen(inhalt.einladung));
 
   $("ablauf").replaceChildren();
@@ -80,6 +84,65 @@ $("zu-fotos").addEventListener("click", () => {
   $("fotos").scrollIntoView();
   $("fotos-titel").focus({ preventScroll: true });
 });
+
+/* ---------- Phasen: vorher (noch kein Upload) | fest | danke ---------- */
+
+let testlauf = false; // Upload zum Testen vorzeitig offen?
+try { testlauf = sessionStorage.getItem("testlauf") === "ja"; } catch { /* gesperrter Speicher */ }
+let ab = null; // { fotos, danke }: Umschaltzeiten aus dem Inhalt, sobald die Seite offen ist
+const wien = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Vienna", hourCycle: "h23",
+  year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+});
+
+// "24.12.2030 04:00" oder "2030-12-24T04:00" wird zu "2030-12-24T04:00": so lassen sich Zeitpunkte als Text vergleichen
+function zeitpunkt(text = "", uhrzeit = "00:00") {
+  const t = /^(?:(\d{4})-(\d\d?)-(\d\d?)|(\d\d?)\.(\d\d?)\.(\d{4}))(?:[T ]+(\d\d?):(\d\d))?$/.exec(text.trim());
+  if (!t) return "";
+  const zwei = (zahl) => zahl.padStart(2, "0");
+  return `${t[1] ?? t[6]}-${zwei(t[2] ?? t[5])}-${zwei(t[3] ?? t[4])}T${t[7] ? `${zwei(t[7])}:${t[8]}` : uhrzeit}`;
+}
+
+// Zeit in Österreich, egal wie das Handy eingestellt ist. Vorschau: #code=…&tag=2030-12-24 (ohne Uhrzeit: Mittag)
+function jetzt() {
+  const probe = zeitpunkt(new URLSearchParams(location.hash.slice(1)).get("tag") ?? "", "12:00");
+  if (probe) return probe;
+  const t = Object.fromEntries(wien.formatToParts(new Date()).map((teil) => [teil.type, teil.value]));
+  return `${t.year}-${t.month}-${t.day}T${t.hour}:${t.minute}`;
+}
+
+// Läuft beim Öffnen, bei jeder Rückkehr zur Seite und jede Minute. Der Upload samt Liste bleibt dabei unberührt.
+function zeigePhase() {
+  if (!ab) return;
+  const zeit = jetzt();
+  const phase = zeit < ab.fotos && !testlauf ? "vorher" : ab.danke && zeit >= ab.danke ? "danke" : "fest";
+  if (document.body.dataset.phase === phase) return;
+  const halt = $("stand").hidden ? $("fotos") : $("stand"); // bleibt beim Umschalten an seiner Stelle im Bild
+  const oben = halt.getBoundingClientRect().top;
+  document.body.dataset.phase = phase;
+  $("zu-fotos").hidden = phase === "vorher";
+  $("bald").hidden = phase !== "vorher";
+  $("upload").hidden = phase === "vorher" || !eingerichtet;
+  if (!eingerichtet) hinweis(phase === "vorher" ? "" : "Der Foto-Upload wird gerade noch eingerichtet. Schaut bald wieder vorbei.");
+  $("ablauf-karte").hidden = $("details-karte").hidden = $("vorne").hidden = phase === "danke";
+  $("danke").hidden = phase !== "danke";
+  if (scrollY) scrollBy({ top: halt.getBoundingClientRect().top - oben, behavior: "instant" });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) zeigePhase(); });
+
+// Zum Testen: dreimal auf das Herz in der Fotos-Karte tippen öffnet den Upload vorzeitig, bis der Tab geschlossen wird.
+// Noch einmal dreimal tippen sperrt ihn wieder.
+let herzTipps = [];
+$("testherz").addEventListener("click", () => {
+  const zeit = Date.now();
+  herzTipps = [...herzTipps.filter((t) => zeit - t < 1500), zeit];
+  if (herzTipps.length < 3) return;
+  herzTipps = [];
+  testlauf = !testlauf;
+  try { sessionStorage.setItem("testlauf", testlauf ? "ja" : ""); } catch { /* gilt dann bis zum Neuladen */ }
+  zeigePhase();
+});
+setInterval(zeigePhase, 60_000);
 
 /* ---------- Gespeicherte Angaben (privates Surfen kann das sperren) ---------- */
 
@@ -124,12 +187,11 @@ async function oeffne(versuch) {
   code = versuch;
   merker.setze("upload-code", code);
   zeigeInhalt(inhalt);
-  if (eingerichtet) $("upload").hidden = false;
-  else hinweis("Der Foto-Upload wird gerade noch eingerichtet. Schaut bald wieder vorbei.");
+  zeigePhase();
 }
 
 function leseCode() {
-  if (code) return; // schon offen
+  if (code) return zeigePhase(); // schon offen: höchstens der Vorschau-Tag hat sich geändert
   const versuch = new URLSearchParams(location.hash.slice(1)).get("code") || merker.lies("upload-code");
   if (versuch) oeffne(versuch);
   else frageCode("Diese Seite ist nur für unsere Gäste. Scannt den QR-\u2060Code auf eurer Einladung oder tippt den Code ein.");

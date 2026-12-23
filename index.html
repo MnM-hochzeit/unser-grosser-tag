@@ -38,7 +38,7 @@
     <!-- Mit Code: die Titelseite der Einladung -->
     <div id="titel" hidden>
       <div class="karte titelkarte">
-        <h1>
+        <h1 id="vorne">
           <svg id="titelbild" viewBox="0 0 339.85 489.7" role="img">
             <text class="motto" id="motto"></text>
             <image href="bilder/herz.png" x="162.3" y="147.9" width="21.05" height="22.83" preserveAspectRatio="none"/>
@@ -46,20 +46,42 @@
             <text id="datum" x="174.73" y="383.3"></text>
           </svg>
         </h1>
+        <!-- Nach dem Fest: dieselbe Karte sagt Danke -->
+        <div id="danke" hidden>
+          <h1><img src="bilder/danke.webp" alt="Danke" width="674" height="303"></h1>
+          <p id="danke-text"></p>
+          <img id="unterschrift" alt="" width="1101" height="651">
+        </div>
       </div>
       <button type="button" class="knopf" id="zu-fotos">Fotos hochladen</button>
     </div>
   </header>
 
   <main hidden>
+    <section class="karte" id="ablauf-karte" aria-labelledby="ablauf-titel">
+      <h2 id="ablauf-titel"><img src="bilder/ablauf.webp" alt="Ablauf" width="761" height="331"></h2>
+      <p class="text" id="einladung"></p>
+      <ol id="ablauf"></ol>
+      <img class="herz" src="bilder/herz.png" alt="" width="192" height="192">
+      <img class="zweig" src="bilder/zweig.webp" alt="" width="497" height="139">
+    </section>
+
+    <section class="karte" id="details-karte" aria-labelledby="details-titel">
+      <h2 id="details-titel"><img src="bilder/details.webp" alt="Details" width="761" height="302"></h2>
+      <div id="details"></div>
+    </section>
+
     <section class="karte" id="fotos" aria-labelledby="fotos-titel">
       <h2 id="fotos-titel" tabindex="-1"><img src="bilder/fotos.webp" alt="Fotos" width="641" height="367"></h2>
+      <p class="text" id="spruch"></p>
 
       <p id="hinweis" class="hinweis" hidden></p>
+      <p id="bald" class="text" hidden></p>
 
       <div id="upload" hidden>
         <label for="gast">Euer Name <span class="leise">(freiwillig)</span></label>
-        <input id="gast" autocomplete="name" maxlength="40">
+        <input id="gast" autocomplete="name" maxlength="40" aria-describedby="gast-hilfe">
+        <p id="gast-hilfe" class="leise">Damit wir wissen, von wem die Bilder sind.</p>
         <input id="dateien" type="file" accept="image/*,video/*" multiple class="versteckt" tabindex="-1" aria-hidden="true">
         <button type="button" class="knopf" id="auswaehlen">Fotos und Videos auswählen</button>
         <p class="leise">Der Upload startet sofort nach der Auswahl. Nur das Brautpaar sieht eure Bilder. Große Videos ladet ihr am besten im WLAN hoch.</p>
@@ -72,22 +94,7 @@
         <button type="button" class="knopf" id="nochmal" hidden></button>
       </div>
       <ul id="abzuege" aria-label="Ausgewählte Dateien"></ul>
-
-      <p class="text klein" id="spruch"></p>
-      <img class="herz" src="bilder/herz.png" alt="" width="192" height="192">
-    </section>
-
-    <section class="karte" aria-labelledby="ablauf-titel">
-      <h2 id="ablauf-titel"><img src="bilder/ablauf.webp" alt="Ablauf" width="761" height="331"></h2>
-      <p class="text" id="einladung"></p>
-      <ol id="ablauf"></ol>
-      <img class="herz" src="bilder/herz.png" alt="" width="192" height="192">
-      <img class="zweig" src="bilder/zweig.webp" alt="" width="497" height="139">
-    </section>
-
-    <section class="karte" aria-labelledby="details-titel">
-      <h2 id="details-titel"><img src="bilder/details.webp" alt="Details" width="761" height="302"></h2>
-      <div id="details"></div>
+      <img class="herz" id="testherz" src="bilder/herz.png" alt="" width="192" height="192">
     </section>
   </main>
   <footer><a href="datenschutz.html">Datenschutz</a></footer>
