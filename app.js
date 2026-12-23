@@ -4,6 +4,7 @@ import { holeAdresse, ladeHoch, UploadFehler } from "./upload.js";
 
 const $ = (id) => document.getElementById(id);
 const GLEICHZEITIG = 2;
+const VORSCHAU = 10; // so viele Bilder zeigt die Liste, der Rest ist eingeklappt
 const eingerichtet = !config.workerAdresse.includes("DEIN-NAME");
 
 /* ---------- Inhalte ---------- */
@@ -213,6 +214,8 @@ const eintraege = []; // { datei, li, text, anteil, stand: wartet | laeuft | fer
 let aktiv = 0;
 let gestoppt = false; // Code falsch oder Speicher voll
 let sperre = null;
+let alleZeigen = false;
+let zeichnet = false;
 
 $("auswaehlen").addEventListener("click", () => $("dateien").click());
 $("dateien").addEventListener("change", () => {
@@ -227,10 +230,14 @@ $("dateien").addEventListener("change", () => {
   if (!neue.length) return;
   gestoppt = false;
   hinweis("");
-  zeichneVorschauen(neue);
   starte();
 });
 $("nochmal").addEventListener("click", wiederhole);
+$("mehr").addEventListener("click", () => {
+  alleZeigen = !alleZeigen;
+  zeigeListe();
+  if (!alleZeigen) $("stand").scrollIntoView({ block: "center" });
+});
 
 function schluessel(datei) {
   return `${datei.name}|${datei.size}|${datei.lastModified}`;
@@ -248,9 +255,26 @@ function legeAn(datei) {
   return eintrag;
 }
 
-// Nacheinander und klein, damit auch ältere Handys genug Speicher haben
-async function zeichneVorschauen(liste) {
-  for (const { datei, bild } of liste) {
+// Eingeklappt: höchstens VORSCHAU Bilder, Dateien mit Problemen zuerst
+function zeigeListe() {
+  const problem = (e) => e.stand === "fehler" || e.stand === "abgelehnt";
+  const vorne = [...eintraege.filter(problem), ...eintraege.filter((e) => !problem(e))];
+  const sichtbar = new Set(alleZeigen ? eintraege : vorne.slice(0, VORSCHAU));
+  for (const e of eintraege) e.li.hidden = !sichtbar.has(e);
+  const rest = eintraege.length - VORSCHAU;
+  $("mehr").hidden = rest <= 0;
+  $("mehr").textContent = alleZeigen ? "Weniger anzeigen" : `${rest} weitere anzeigen`;
+  $("mehr").setAttribute("aria-expanded", alleZeigen);
+  zeichneVorschauen();
+}
+
+// Nur sichtbare Bilder, nacheinander und klein, damit auch ältere Handys genug Speicher haben
+async function zeichneVorschauen() {
+  if (zeichnet) return;
+  zeichnet = true;
+  for (let e; (e = eintraege.find((x) => !x.gezeichnet && !x.li.hidden)); ) {
+    e.gezeichnet = true;
+    const { datei, bild } = e;
     if (!datei.type.startsWith("image/")) continue;
     try {
       const klein = await createImageBitmap(datei, { resizeWidth: 260, resizeQuality: "medium" });
@@ -262,6 +286,7 @@ async function zeichneVorschauen(liste) {
       bild.replaceChildren(canvas);
     } catch { /* Format ohne Vorschau: Dateiname bleibt stehen */ }
   }
+  zeichnet = false;
 }
 
 function setze(eintrag, stand, text) {
@@ -365,6 +390,7 @@ function zeigeStand() {
   $("offen-lassen").hidden = !unterwegs();
   $("nochmal").hidden = unterwegs() || !fehler;
   $("nochmal").textContent = `${mehrzahl(fehler)} noch einmal versuchen`;
+  zeigeListe();
   zeigeBalken();
 }
 
